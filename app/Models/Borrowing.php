@@ -8,7 +8,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Borrowing extends Model
 {
-    /** @use HasFactory<\Database\Factories\BorrowingFactory> */
     use HasFactory;
 
     protected $fillable = [
