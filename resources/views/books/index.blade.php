@@ -6,6 +6,18 @@
         <a href="{{ route('books.create') }}" class="btn btn-primary">+ Add Book</a>
     </div>
 
+    @if (session('success'))
+        <div class="alert alert-success">
+            {{ session('success') }}
+        </div>
+    @endif
+
+    @if (session('error'))
+        <div class="alert alert-danger">
+            {{ session('error') }}
+        </div>
+    @endif
+
     <div class="card">
         <div class="card-body">
             <table class="table table-bordered table-striped mb-0">
@@ -17,6 +29,7 @@
                         <th>ISBN</th>
                         <th>Category</th>
                         <th>Copies Available</th>
+                        <th>Actions</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -28,10 +41,20 @@
                             <td>{{ $book->isbn }}</td>
                             <td>{{ $book->category ?? 'N/A' }}</td>
                             <td>{{ $book->copies_available }}</td>
+                            <td>
+                                <a href="{{ route('books.show', $book->id) }}" class="btn btn-info btn-sm">Show</a>
+                                <a href="{{ route('books.edit', $book->id) }}" class="btn btn-warning btn-sm">Edit</a>
+
+                                <form action="{{ route('books.destroy', $book->id) }}" method="POST" class="d-inline" onsubmit="return confirm('Delete this book?')">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                                </form>
+                            </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="6" class="text-center">No books found.</td>
+                            <td colspan="7" class="text-center">No books found.</td>
                         </tr>
                     @endforelse
                 </tbody>

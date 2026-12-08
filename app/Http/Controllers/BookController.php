@@ -24,7 +24,7 @@ class BookController extends Controller
         $validated = $request->validate([
             'title' => ['required', 'string', 'max:255'],
             'author' => ['required', 'string', 'max:255'],
-            'isbn' => ['required', 'string', 'max:255', 'unique:books,isbn'],
+            'isbn' => 'required|string|unique:books,isbn',
             'category' => ['nullable', 'string', 'max:255'],
             'copies_available' => ['required', 'integer', 'min:0'],
         ]);
@@ -35,4 +35,48 @@ class BookController extends Controller
             ->route('books.index')
             ->with('success', 'Book successfully added!');
     }
-}
+
+    public function show(Book $book)
+    {
+        $book->load('borrowings');
+
+        return view('books.show', compact('book'));
+    }
+
+    public function edit(Book $book)
+    {
+        return view('books.edit', compact('book'));
+    }
+
+    public function update(Request $request, Book $book)
+    {
+        $validated = $request->validate([
+            'title' => ['required', 'string', 'max:255'],
+            'author' => ['required', 'string', 'max:255'],
+            'isbn' => 'required|string|unique:books,isbn,' . $book->id,
+            'category' => ['nullable', 'string', 'max:255'],
+            'copies_available' => ['required', 'integer', 'min:0'],
+        ]);
+
+        $book->update($validated);
+
+        return redirect()
+            ->route('books.index')
+            ->with('success', 'Book updated successfully.');
+    }
+
+    public function destroy(Book $book)
+    {
+        if ($book->borrowings()->whereNull('returned_at')->exists()) {
+            return redirect()
+                ->route('books.index')
+                ->with('error', 'Cannot delete book with active borrowings.');
+        }
+
+        $book->delete();
+
+        return redirect()
+            ->route('books.index')
+            ->with('success', 'Book deleted successfully.');
+    }
+}   
