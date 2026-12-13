@@ -12,12 +12,21 @@ class Borrowing extends Model
 
     protected $fillable = [
         'book_id',
-        'borrower_name',
+        'borrower_name', 
         'borrowed_at',
         'due_date',
         'returned_at',
         'status',
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'borrowed_at' => 'datetime',
+            'due_date' => 'datetime',
+            'returned_at' => 'datetime',
+        ];
+    }
 
     public function book(): BelongsTo
     {

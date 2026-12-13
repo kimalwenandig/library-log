@@ -1,11 +1,12 @@
 @extends('layouts.app')
 
 @section('content')
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <h2>Books List</h2>
-        <a href="{{ route('books.create') }}" class="btn btn-primary">+ Add Book</a>
-    </div>
-
+  
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <a href="{{ route('borrowings.index') }}" class="btn btn-outline-primary">Borrowing Records</a>
+    <a href="{{ route('borrowings.create') }}" class="btn btn-success">Borrow a Book</a>
+    <a href="{{ route('books.create') }}" class="btn btn-primary">+ Add Book</a>
+</div>
     @if (session('success'))
         <div class="alert alert-success">
             {{ session('success') }}
