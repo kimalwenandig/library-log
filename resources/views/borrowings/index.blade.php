@@ -39,10 +39,10 @@
                             <td>{{ $borrowing->book->title ?? 'N/A' }}</td>
                             <td>{{ $borrowing->borrowed_at }}</td>
                             <td>
-                                @if ($borrowing->returned_at)
+                                 @if ($borrowing->returned_at)
                                     <span class="badge bg-success">{{ $borrowing->returned_at }}</span>
-                                @else
-                                    <span class="badge bg-warning text-dark">Borrowed</span>
+                                 @else
+                                     <span class="badge bg-warning text-dark">Borrowed</span>
                                 @endif
                             </td>
                             <td>

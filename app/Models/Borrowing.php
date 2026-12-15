@@ -20,13 +20,13 @@ class Borrowing extends Model
     ];
 
     protected function casts(): array
-    {
-        return [
-            'borrowed_at' => 'datetime',
-            'due_date' => 'datetime',
-            'returned_at' => 'datetime',
-        ];
-    }
+{
+    return [
+        'borrowed_at' => 'datetime',
+        'due_date' => 'date',
+        'returned_at' => 'datetime',
+    ];
+}
 
     public function book(): BelongsTo
     {

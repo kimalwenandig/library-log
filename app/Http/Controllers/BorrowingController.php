@@ -73,22 +73,48 @@ class BorrowingController extends Controller
 
     // Pag-uli sa libro
     public function returnBook(Borrowing $borrowing)
-    {
-        if ($borrowing->returned_at !== null) {
-            return back()->with('error', 'This book has already been returned.');
+{
+    $alreadyReturned = false;
+
+    DB::transaction(function () use ($borrowing, &$alreadyReturned) {
+        $lockedBorrowing = Borrowing::lockForUpdate()->find($borrowing->id);
+
+        if (! $lockedBorrowing || $lockedBorrowing->returned_at !== null || $lockedBorrowing->status === 'returned') {
+            $alreadyReturned = true;
+            return;
         }
 
-        DB::transaction(function () use ($borrowing) {
-            $borrowing->update([
-                'returned_at' => now(),
-                'status' => 'returned',
-            ]);
+        $today = now();
 
-            $borrowing->book->increment('copies_available');
-        });
+        $lockedBorrowing->update([
+            'returned_at' => $today,
+            'status' => 'returned',
+        ]);
 
+        if ($lockedBorrowing->book_id) {
+            $book = Book::lockForUpdate()->find($lockedBorrowing->book_id);
+
+            if ($book) {
+                if (
+                    isset($book->copies_total) &&
+                    $book->copies_available >= $book->copies_total
+                ) {
+                    return;
+                }
+
+                $book->increment('copies_available');
+            }
+        }
+    });
+
+    if ($alreadyReturned) {
         return redirect()
             ->route('borrowings.index')
-            ->with('success', 'Book returned successfully!');
+            ->with('error', 'Book already returned.');
     }
+
+    return redirect()
+        ->route('borrowings.index')
+        ->with('success', 'Book successfully returned.');
+}
 }
