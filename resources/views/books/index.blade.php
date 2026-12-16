@@ -1,12 +1,43 @@
 @extends('layouts.app')
 
+<style>
+    /* Background picture para sa tibuok page */
+    body {
+        background-image: url('{{ asset('images/library-banners.jpg') }}');
+        background-size: cover;
+        background-position: center;
+        background-attachment: fixed;
+        min-height: 100vh;
+    }
+
+    /* Wrapper para ma-center ang buttons ug ang white card */
+    .main-wrapper {
+        max-width: 1100px;
+        margin: 0 auto;
+    }
+
+    /* Klaro nga puti nga card aron dali basahon ang table bisan naay background picture */
+    .card {
+        background-color: rgba(255, 255, 255, 0.96);
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.15);
+        border-radius: 10px;
+    }
+
+    /* Para klaro gihapon ang Borrowing Records button ibabaw sa dark background */
+    .btn-records {
+        background-color: rgba(255, 255, 255, 0.92);
+        font-weight: 600;
+    }
+</style>
+
 @section('content')
-  
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <a href="{{ route('borrowings.index') }}" class="btn btn-outline-primary">Borrowing Records</a>
-    <a href="{{ route('borrowings.create') }}" class="btn btn-success">Borrow a Book</a>
-    <a href="{{ route('books.create') }}" class="btn btn-primary">+ Add Book</a>
-</div>
+<div class="main-wrapper py-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+       <a href="{{ route('borrowings.index') }}" class="btn btn-primary">Borrowing Records</a>        
+       <a href="{{ route('borrowings.create') }}" class="btn btn-success">Borrow a Book</a>
+       <a href="{{ route('books.create') }}" class="btn btn-primary">+ Add Book</a>
+    </div>
+
     @if (session('success'))
         <div class="alert alert-success">
             {{ session('success') }}
@@ -19,8 +50,8 @@
         </div>
     @endif
 
-    <div class="card">
-        <div class="card-body">
+    <div class="card mx-auto">
+        <div class="card-body table-responsive">
             <table class="table table-bordered table-striped mb-0">
                 <thead>
                     <tr>
@@ -62,4 +93,5 @@
             </table>
         </div>
     </div>
+</div>
 @endsection

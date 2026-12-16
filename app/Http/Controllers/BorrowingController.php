@@ -9,12 +9,25 @@ use Illuminate\Support\Facades\DB;
 
 class BorrowingController extends Controller
 {
-    // List sa tanang borrow
-    public function index()
+   // List sa tanang borrow (with status filter)
+    public function index(Request $request)
     {
-        $borrowings = Borrowing::with('book')->latest()->get();
+        $status = $request->query('status');
 
-        return view('borrowings.index', compact('borrowings'));
+        $query = Borrowing::with('book')->latest();
+
+        if ($status === 'not_returned') {
+            $query->whereNull('returned_at');
+        } elseif ($status === 'returned') {
+            $query->whereNotNull('returned_at');
+        } elseif ($status === 'overdue') {
+            $query->whereNull('returned_at')
+                  ->where('due_date', '<', today());
+        }
+
+        $borrowings = $query->get();
+
+        return view('borrowings.index', compact('borrowings', 'status'));
     }
 
     // Form para mag-borrow 
